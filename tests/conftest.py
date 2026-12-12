@@ -48,3 +48,8 @@ def admin_headers(client: TestClient) -> dict[str, str]:
 @pytest.fixture
 def user_headers(client: TestClient) -> dict[str, str]:
     return _auth_headers(client, "user", UserRole.USER)
+
+
+@pytest.fixture
+def second_user_headers(client: TestClient) -> dict[str, str]:
+    return _auth_headers(client, "second", UserRole.USER)
