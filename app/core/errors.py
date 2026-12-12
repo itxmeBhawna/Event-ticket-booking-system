@@ -12,3 +12,11 @@ class InvalidCredentialsError(AppError):
 
 class AuthenticationError(AppError):
     pass
+
+
+class DuplicateEventCodeError(AppError):
+    pass
+
+
+class EventNotFoundError(AppError):
+    pass

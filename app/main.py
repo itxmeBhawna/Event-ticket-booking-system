@@ -7,6 +7,8 @@ from app.core.config import get_settings
 from app.infrastructure.database import Base, engine
 from app.modules.auth import models as auth_models  # Register auth ORM metadata.
 from app.modules.auth.router import router as auth_router
+from app.modules.events import models as event_models  # Register event ORM metadata.
+from app.modules.events.router import router as events_router
 
 
 @asynccontextmanager
@@ -21,6 +23,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(auth_router)
+app.include_router(events_router)
 
 
 @app.get("/health")

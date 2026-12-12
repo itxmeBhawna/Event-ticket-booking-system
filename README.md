@@ -33,3 +33,8 @@ pytest
 Public registration is available at `POST /api/auth/register` and assigns the `user`
 role. Login is available at `POST /api/auth/login` and returns a 30-minute HS256
 JWT access token by default.
+
+## Events
+
+Event management and search are available at `/api/events`. Create, update,
+delete, and seat operations require an authenticated administrator.
