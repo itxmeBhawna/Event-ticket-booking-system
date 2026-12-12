@@ -20,3 +20,23 @@ class DuplicateEventCodeError(AppError):
 
 class EventNotFoundError(AppError):
     pass
+
+
+class BookingNotFoundError(AppError):
+    pass
+
+
+class InsufficientSeatsError(AppError):
+    pass
+
+
+class EventStartedError(AppError):
+    pass
+
+
+class BookingOwnershipError(AppError):
+    pass
+
+
+class BookingAlreadyCancelledError(AppError):
+    pass

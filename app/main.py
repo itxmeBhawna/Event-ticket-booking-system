@@ -9,6 +9,8 @@ from app.modules.auth import models as auth_models  # Register auth ORM metadata
 from app.modules.auth.router import router as auth_router
 from app.modules.events import models as event_models  # Register event ORM metadata.
 from app.modules.events.router import router as events_router
+from app.modules.bookings import models as booking_models  # Register booking ORM metadata.
+from app.modules.bookings.router import router as bookings_router
 
 
 @asynccontextmanager
@@ -24,6 +26,7 @@ app = FastAPI(
 )
 app.include_router(auth_router)
 app.include_router(events_router)
+app.include_router(bookings_router)
 
 
 @app.get("/health")

@@ -1,6 +1,8 @@
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
+from app.infrastructure.database import SessionLocal
+from app.modules.events.models import Event
 
 
 def event_payload(
@@ -245,3 +247,73 @@ def test_cancel_requires_prestart_event(
     )
 
     assert booking.status_code == 409
+
+
+def test_ticket_count_must_be_a_whole_number(
+    client: TestClient,
+    admin_headers: dict[str, str],
+    user_headers: dict[str, str],
+) -> None:
+    event = create_event(client, admin_headers)
+
+    response = client.post(
+        f"/api/events/{event['id']}/book",
+        json={"tickets": 1.5},
+        headers=user_headers,
+    )
+
+    assert response.status_code == 422
+
+
+def test_booking_price_is_snapshotted(
+    client: TestClient,
+    admin_headers: dict[str, str],
+    user_headers: dict[str, str],
+) -> None:
+    event = create_event(client, admin_headers, price="25")
+    booking = client.post(
+        f"/api/events/{event['id']}/book",
+        json={"tickets": 2},
+        headers=user_headers,
+    ).json()
+
+    updated_payload = event_payload(price="100")
+    updated_payload["event_code"] = event["event_code"]
+    updated_payload["name"] = event["name"]
+    updated_payload["venue"] = event["venue"]
+    updated_payload["category"] = event["category"]
+    updated_payload["available_seats"] = event["available_seats"] - 2
+    client.put(
+        f"/api/events/{event['id']}",
+        json=updated_payload,
+        headers=admin_headers,
+    )
+
+    response = client.get("/api/bookings/me", headers=user_headers)
+
+    assert response.status_code == 200
+    assert response.json()[0]["total_price"] == booking["total_price"]
+
+
+def test_cancel_after_event_starts_returns_409(
+    client: TestClient,
+    admin_headers: dict[str, str],
+    user_headers: dict[str, str],
+) -> None:
+    event = create_event(client, admin_headers)
+    booking = client.post(
+        f"/api/events/{event['id']}/book",
+        json={"tickets": 1},
+        headers=user_headers,
+    ).json()
+    with SessionLocal() as session:
+        stored_event = session.get(Event, event["id"])
+        stored_event.event_datetime = datetime.now(UTC) - timedelta(minutes=1)
+        session.commit()
+
+    response = client.post(
+        f"/api/bookings/{booking['id']}/cancel",
+        headers=user_headers,
+    )
+
+    assert response.status_code == 409

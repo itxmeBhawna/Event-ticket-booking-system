@@ -38,3 +38,8 @@ JWT access token by default.
 
 Event management and search are available at `/api/events`. Create, update,
 delete, and seat operations require an authenticated administrator.
+
+## Bookings
+
+Authenticated users can book tickets, list their bookings at
+`/api/bookings/me`, and cancel confirmed bookings before the event starts.
