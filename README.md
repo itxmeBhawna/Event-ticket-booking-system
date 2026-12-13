@@ -50,17 +50,28 @@ VITE_API_BASE_URL=http://localhost:8000
 
 The public registration flow creates regular users. Administrator access must be provisioned through the application's administrative process; it cannot be self-selected at registration.
 
+To promote a registered local SQLite user to `ADMIN` for testing the Event Studio, run from the repository root:
+
+```powershell
+python -c "import sqlite3; c=sqlite3.connect('event_ticket_booking.db'); c.execute(\"UPDATE users SET role='ADMIN' WHERE username='<your-username>'\"); c.commit()"
+```
+
+Then sign out and sign back in so the refreshed JWT reflects the `ADMIN` role.
+
 ## Screenshots
 
-Add screenshots to `docs/screenshots/` and replace or populate these image paths before publishing:
 
-![Encore events and search page](docs/screenshots/events-and-search.png)
+<img width="1877" height="917" alt="Screenshot 2026-12-13 203458" src="https://github.com/user-attachments/assets/bec2d959-9158-4227-97a7-1526ee38393a" />
 
-![Simulated checkout modal](docs/screenshots/simulated-checkout.png)
 
-![Printable ENCORE PASS](docs/screenshots/encore-pass.png)
+<img width="1870" height="912" alt="Screenshot 2026-12-13 203742" src="https://github.com/user-attachments/assets/9edcf314-8585-42c0-be0c-8e5b17ee3d21" />
 
-![Administrator event studio](docs/screenshots/admin-event-studio.png)
+
+<img width="1837" height="907" alt="Screenshot 2026-12-13 203917" src="https://github.com/user-attachments/assets/47920229-c529-4f6e-8385-64effc4bb0ed" />
+
+
+<img width="1900" height="920" alt="Screenshot 2026-12-13 204020" src="https://github.com/user-attachments/assets/5497a87f-d97b-44fa-bcd6-c3421e810bb3" />
+
 
 ## Tests
 
