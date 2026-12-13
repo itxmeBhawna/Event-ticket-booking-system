@@ -27,3 +27,44 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .nav-link { @apply inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-ink/60 transition hover:bg-ink/5 hover:text-ink sm:px-4 sm:text-sm; }
   .nav-link-active { @apply bg-moss/10 text-moss; }
 }
+
+.ticket-label {
+  color: rgb(25 32 29 / 0.48);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    min-width: 0;
+    background: white !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .print-pass,
+  .print-pass * {
+    visibility: visible !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-pass {
+    position: fixed !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    border: 1px solid #d8d5ca;
+    border-radius: 0.5rem !important;
+    box-shadow: none !important;
+  }
+}

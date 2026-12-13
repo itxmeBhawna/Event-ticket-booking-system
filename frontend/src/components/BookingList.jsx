@@ -1,9 +1,13 @@
+import { useState } from "react";
 import { CalendarDays, MapPin, Ticket } from "lucide-react";
 import { eventHasStarted, formatDate, formatTime } from "../utils/dates.js";
 import { formatDateTime, formatPrice } from "../utils/formatters.js";
+import PassModal from "./PassModal.jsx";
 import StatusBadge from "./StatusBadge.jsx";
 
-export default function BookingList({ bookings, onCancel }) {
+export default function BookingList({ bookings, onCancel, username }) {
+  const [selectedPass, setSelectedPass] = useState(null);
+
   if (!bookings.length) {
     return (
       <div className="rounded-2xl border border-dashed border-ink/20 bg-white/60 px-6 py-14 text-center">
@@ -18,7 +22,8 @@ export default function BookingList({ bookings, onCancel }) {
     <div className="space-y-3">
       {bookings.map((booking) => {
         const event = booking.event;
-        const canCancel = booking.status === "confirmed" && event && !eventHasStarted(event.event_datetime);
+        const confirmed = booking.status?.toLowerCase() === "confirmed";
+        const canCancel = confirmed && event && !eventHasStarted(event.event_datetime);
         return (
           <article className="flex flex-col gap-5 rounded-2xl border border-ink/10 bg-white p-5 shadow-sm sm:flex-row sm:items-center" key={booking.id}>
             <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl bg-paper text-center">
@@ -41,17 +46,31 @@ export default function BookingList({ bookings, onCancel }) {
               </div>
               <p className="mt-2 text-xs text-ink/45">Booked {formatDateTime(booking.booking_datetime)} · Ref. #{booking.id}</p>
             </div>
-            <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-col sm:items-end">
               <p className="font-semibold">{formatPrice(booking.total_price)}</p>
-              {canCancel && (
-                <button className="button-secondary px-3 py-2 text-xs" onClick={() => onCancel(booking)}>
-                  Cancel booking
-                </button>
-              )}
+              <div className="flex flex-wrap gap-2">
+                {confirmed && (
+                  <button className="button-primary px-3 py-2 text-xs" onClick={() => setSelectedPass(booking)}>
+                    View Pass
+                  </button>
+                )}
+                {canCancel && (
+                  <button className="button-secondary px-3 py-2 text-xs" onClick={() => onCancel(booking)}>
+                    Cancel booking
+                  </button>
+                )}
+              </div>
             </div>
           </article>
         );
       })}
+      {selectedPass && (
+        <PassModal
+          booking={selectedPass}
+          onClose={() => setSelectedPass(null)}
+          username={username}
+        />
+      )}
     </div>
   );
 }

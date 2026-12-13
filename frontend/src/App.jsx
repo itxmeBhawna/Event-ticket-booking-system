@@ -7,6 +7,7 @@ import AuthDialog from "./components/AuthDialog.jsx";
 import EventsPage from "./pages/EventsPage.jsx";
 import BookingsPage from "./pages/BookingsPage.jsx";
 import AdminPage from "./pages/AdminPage.jsx";
+import CheckoutModal from "./components/CheckoutModal.jsx";
 
 export default function App() {
   const { token, user, loading: authLoading, signIn, signUp, logout } = useAuth();
@@ -18,6 +19,7 @@ export default function App() {
   const [bookings, setBookings] = useState([]);
   const [bookingsLoading, setBookingsLoading] = useState(false);
   const [bookingsError, setBookingsError] = useState("");
+  const [checkout, setCheckout] = useState(null);
 
   const refreshBookings = useCallback(async () => {
     if (!token) {
@@ -39,19 +41,28 @@ export default function App() {
     refreshBookings();
   }, [refreshBookings]);
 
-  async function book(event, tickets, filters) {
+  function startCheckout(event, tickets, filters) {
+    setGlobalError("");
+    setAuthMessage("");
+    setCheckout({ event, tickets, filters });
+  }
+
+  async function confirmCheckout() {
+    const { event, tickets, filters } = checkout;
     setGlobalError("");
     try {
       await bookingApi.bookEvent(event.id, tickets, token);
       await Promise.all([loadEvents(filters), refreshBookings()]);
-      setAuthMessage(`${tickets} ${tickets === 1 ? "ticket" : "tickets"} booked for ${event.name}.`);
+      setCheckout(null);
+      setAuthMessage(`Booking confirmed for ${event.name}. Your pass is ready in My bookings.`);
     } catch (requestError) {
       await loadEvents(filters);
-      setGlobalError(requestError.message);
       if (requestError.status === 401) {
         logout();
         setAuthOpen(true);
+        setCheckout(null);
       }
+      throw requestError;
     }
   }
 
@@ -91,10 +102,10 @@ export default function App() {
       </header>
 
       {globalError && <div className="page-wrap pt-4"><p className="rounded-xl bg-rose-100 p-4 text-sm text-rose-800" role="alert">{globalError}</p></div>}
-      {authMessage && <div className="page-wrap pt-4"><p className="rounded-xl bg-emerald-100 p-4 text-sm text-emerald-900" role="status">{authMessage}</p></div>}
+      {authMessage && <div className="page-wrap flex flex-wrap items-center justify-between gap-3 pt-4"><p className="rounded-xl bg-emerald-100 p-4 text-sm text-emerald-900" role="status">{authMessage}</p><button className="button-secondary px-3 py-2 text-xs" onClick={() => navigate("bookings")}>View My bookings</button></div>}
 
-      {page === "events" && <EventsPage events={events} loading={loading} error={error} loadEvents={loadEvents} user={user} onBook={book} onLogin={() => setAuthOpen(true)} />}
-      {page === "bookings" && user && <BookingsPage token={token} bookings={bookings} loading={bookingsLoading} error={bookingsError} refresh={refreshBookings} onError={setGlobalError} />}
+      {page === "events" && <EventsPage events={events} loading={loading} error={error} loadEvents={loadEvents} user={user} onBook={startCheckout} onLogin={() => setAuthOpen(true)} />}
+      {page === "bookings" && user && <BookingsPage token={token} bookings={bookings} loading={bookingsLoading} error={bookingsError} refresh={refreshBookings} onError={setGlobalError} username={user.username} />}
       {page === "admin" && user?.role === "admin" && <AdminPage token={token} />}
 
       <footer className="border-t border-ink/10 py-8">
@@ -109,6 +120,13 @@ export default function App() {
         onSignIn={signIn}
         onSignUp={signUp}
       />
+      {checkout && (
+        <CheckoutModal
+          checkout={checkout}
+          onClose={() => setCheckout(null)}
+          onConfirm={confirmCheckout}
+        />
+      )}
     </div>
   );
 }
