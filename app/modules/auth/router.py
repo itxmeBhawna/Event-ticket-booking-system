@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.core.errors import DuplicateUserError, InvalidCredentialsError
-from app.modules.auth.dependencies import get_auth_service
+from app.modules.auth.dependencies import get_auth_service, get_current_user
+from app.modules.auth.models import User
 from app.modules.auth.schemas import (
     LoginRequest,
     RegisterRequest,
@@ -12,6 +13,11 @@ from app.modules.auth.service import AuthService
 
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+
+@router.get("/me", response_model=UserResponse)
+def current_user(user: User = Depends(get_current_user)) -> UserResponse:
+    return UserResponse.model_validate(user)
 
 
 @router.post("/register", response_model=UserResponse, status_code=201)

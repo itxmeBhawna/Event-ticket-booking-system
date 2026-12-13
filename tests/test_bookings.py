@@ -152,6 +152,7 @@ def test_me_lists_only_authenticated_users_bookings(
 
     assert response.status_code == 200
     assert len(response.json()) == 1
+    assert response.json()[0]["event"]["name"] == event["name"]
 
 
 def test_cancel_restores_seats_and_returns_cancelled_booking(

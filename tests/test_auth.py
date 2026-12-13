@@ -73,6 +73,23 @@ def test_login_success(client: TestClient) -> None:
     assert response.json()["access_token"]
 
 
+def test_current_user_requires_token_and_returns_role(
+    client: TestClient,
+    user_headers: dict[str, str],
+) -> None:
+    response = client.get("/api/auth/me", headers=user_headers)
+
+    assert response.status_code == 200
+    assert response.json()["username"] == "user"
+    assert response.json()["role"] == "user"
+
+
+def test_current_user_rejects_missing_token(client: TestClient) -> None:
+    response = client.get("/api/auth/me")
+
+    assert response.status_code == 401
+
+
 def test_login_rejects_unknown_user(client: TestClient) -> None:
     response = login(client, "missing@example.com", "securepass")
 

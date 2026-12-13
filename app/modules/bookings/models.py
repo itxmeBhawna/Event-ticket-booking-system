@@ -3,9 +3,10 @@ from decimal import Decimal
 from enum import StrEnum
 
 from sqlalchemy import DateTime, Enum, ForeignKey, Numeric
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.infrastructure.database import Base
+from app.modules.events.models import Event
 
 
 class BookingStatus(StrEnum):
@@ -36,3 +37,4 @@ class Booking(Base):
         default=BookingStatus.CONFIRMED,
         nullable=False,
     )
+    event: Mapped[Event] = relationship()

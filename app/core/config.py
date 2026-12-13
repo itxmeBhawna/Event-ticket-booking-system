@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     jwt_secret_key: str = "development-only-secret-key-change-me"
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 30
+    frontend_origins: str = "http://localhost:5173"
 
     model_config = SettingsConfigDict(
         env_file=".env",
